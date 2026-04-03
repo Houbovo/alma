@@ -16,7 +16,7 @@ read -s -p "💡 Password of that user (not visible during typing): " pm_passwor
 sed -i "s|public_ssh_key_placeholder|$public_ssh_key|" variables.tf
 
 echo -e "pm_api_url  = \"${pm_api_url}\"\n\
-pm_user     = \"${pm_user}\"\n\
+pm_user     = \"${pm_user}@pam\"\n\
 pm_password = \"${pm_password}\"\n" > terraform.tfvars
 echo -e "\n"
 
