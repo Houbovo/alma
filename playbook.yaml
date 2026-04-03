@@ -1,0 +1,24 @@
+---
+- name: Common setup on all servers
+  hosts: all
+  become: true
+  roles:
+    - common
+
+- name: DB setup
+  hosts: db
+  become: true
+  roles:
+    - db
+
+- name: Web setup
+  hosts: web
+  become: true
+  roles:
+    - web
+
+- name: LB setup
+  hosts: lb
+  become: true
+  roles:
+    - lb

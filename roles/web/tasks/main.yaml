@@ -1,0 +1,51 @@
+- name: Install web packages
+  apt:
+    name:
+      - nginx
+      - php-fpm
+      - php-pgsql
+    state: present
+    update_cache: yes
+
+- name: Ensure nginx is running
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Ensure php-fpm is running
+  service:
+    name: php8.3-fpm
+    state: started
+    enabled: yes
+
+- name: Create web root
+  file:
+    path: /var/www/html
+    state: directory
+
+- name: Create index.php
+  template:
+    src: index.php.j2
+    dest: /var/www/html/index.php
+
+- name: Create health endpoint
+  copy:
+    dest: /var/www/html/health.php
+    content: |
+      <?php
+      http_response_code(200);
+      echo "OK";
+      ?>
+
+- name: Configure nginx
+  template:
+    src: default.j2
+    dest: /etc/nginx/sites-available/default
+  notify: Restart nginx
+
+- name: Allow HTTP
+  ufw:
+    rule: allow
+    port: 80
+    proto: tcp

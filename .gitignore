@@ -35,3 +35,11 @@ override.tf.json
 # Ignore CLI configuration files
 .terraformrc
 terraform.rc
+
+.terraform.lock.hcl
+outputs.tf
+terraform.tfvars
+
+# Ansible stuff for this project
+group_vars/
+inventory.yaml

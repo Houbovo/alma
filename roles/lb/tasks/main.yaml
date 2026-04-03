@@ -1,0 +1,40 @@
+- name: Install HAProxy
+  apt:
+    name: haproxy
+    state: present
+    update_cache: yes
+
+- name: Enable HAProxy
+  service:
+    name: haproxy
+    state: started
+    enabled: yes
+
+- name: Deploy HAProxy config
+  template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+  notify: Reload haproxy
+
+- name: ensure file exists
+  file:
+    path: /var/log/haproxy.log
+    state: touch
+    owner: syslog
+    group: adm
+    mode: '0660'
+  notify: Reload rsyslog
+
+- name: Configure HAProxy logs
+  template:
+    src: haproxy.conf.j2
+    dest: /etc/rsyslog.d/haproxy.conf
+  notify: 
+    - Reload haproxy
+    - Reload rsyslog
+
+- name: Allow HTTP
+  ufw:
+    rule: allow
+    port: 80
+    proto: tcp

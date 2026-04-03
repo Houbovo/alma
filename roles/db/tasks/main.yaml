@@ -1,0 +1,92 @@
+- name: Install db role packages
+  apt:
+    name:
+      - postgresql
+      - python3-psycopg2
+      - acl
+    state: present
+    update_cache: yes
+
+- name: Ensure PostgreSQL is running
+  service:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Allow PostgreSQL to listen on all interfaces
+  lineinfile:
+    path: /etc/postgresql/16/main/postgresql.conf
+    regexp: '^#?listen_addresses'
+    line: "listen_addresses = '*'"
+  notify: Restart PostgreSQL
+
+- name: Configure pg_hba.conf
+  template:
+    src: pg_hba.conf.j2
+    dest: /etc/postgresql/16/main/pg_hba.conf
+  notify: Restart PostgreSQL
+
+- name: Create database user rd-admin
+  community.postgresql.postgresql_user:
+    name: rd-admin
+    password: "{{ rd_admin_password }}"
+    state: present
+  become: yes
+  become_user: postgres
+  # no_log: true
+
+- name: Create database red_dwarf
+  community.postgresql.postgresql_db:
+    name: red_dwarf
+    owner: rd-admin
+    encoding: UTF-8
+  become: yes
+  become_user: postgres
+
+- name: Create database user rd-app
+  community.postgresql.postgresql_user:
+    db: red_dwarf
+    name: rd-app
+    password: "{{ rd_app_password }}"
+    state: present
+  become: yes
+  become_user: postgres
+  no_log: true
+
+- name: Create table and data
+  community.postgresql.postgresql_query:
+    db: red_dwarf
+    query: |
+      CREATE TABLE IF NOT EXISTS crew (
+        username TEXT PRIMARY KEY,
+        name TEXT,
+        species TEXT
+      );
+
+      INSERT INTO crew (username, name, species) VALUES
+        ('Lister', 'Dave Lister', 'Human'),
+        ('Rimmer', 'Arnold J. Rimmer', 'Hologram'),
+        ('Cat', 'Cat', 'Cat'),
+        ('Kryten', 'Kryten', 'Android'),
+        ('Holly', 'Holly', 'AI')
+      ON CONFLICT (username) DO NOTHING;
+  become: yes
+  become_user: postgres
+
+- name: Grant privileges to rd-app
+  community.postgresql.postgresql_privs:
+    db: red_dwarf
+    role: rd-app
+    privs: SELECT,INSERT,UPDATE
+    objs: ALL_IN_SCHEMA
+    type: table
+  become: yes
+  become_user: postgres
+
+- name: Allow PostgreSQL from web servers
+  ufw:
+    rule: allow
+    port: 5432
+    proto: tcp
+    from_ip: "{{ item }}"
+  loop: "{{ groups['web'] | map('extract', hostvars, 'ansible_host') | list }}"

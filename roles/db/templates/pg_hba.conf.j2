@@ -1,0 +1,5 @@
+# TYPE  DATABASE        USER            ADDRESS             METHOD
+local   all             all                                 trust
+{% for host in groups['web'] %}
+host    red_dwarf    rd-app    {{ hostvars[host].ansible_host }}/32    md5
+{% endfor %}
