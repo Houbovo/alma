@@ -8,7 +8,7 @@ variable "vm_template" {
 
 variable "ssh_key" {
   description = "The public SSH key to install on new VMs."
-  default     = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN2yLM8E8oVlgnOvS856MeLZ474WmLY1EX8icLySOyaY"
+  default     = "public_ssh_key_placeholder"
 }
 
 variable "gateway" {

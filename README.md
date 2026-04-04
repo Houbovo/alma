@@ -17,6 +17,7 @@ Proxmox VE9:
 
 Local machine:
   - Ubuntu 24.04
+  - Created ssh key pair
   - Clone this repo
   - Check variables in variables.tf and change them accordingly to your environment (e.g. IPs, node name of proxmox, etc.)
 
@@ -25,6 +26,7 @@ After cloning this repo, in it's directory run:
 ```
 ./install.sh
 ```
+and follow instructions for required information.
 
 ## Possible improvements
 
