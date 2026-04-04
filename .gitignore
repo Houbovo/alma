@@ -37,7 +37,6 @@ override.tf.json
 terraform.rc
 
 .terraform.lock.hcl
-outputs.tf
 terraform.tfvars
 
 # Ansible stuff for this project

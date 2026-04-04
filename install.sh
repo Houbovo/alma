@@ -24,12 +24,13 @@ terraform init
 
 terraform apply
 
-terraform output -raw ansible_inventory_yaml > inventory.yaml
-
 read -s -p "💡 Password for DB admin user (not visible during typing): " rd_admin_password
+echo -e "\n"
 read -s -p "💡 Password for DB application user (not visible during typing): " rd_app_password
+echo -e "\n"
 
-echo -e "admin_ssh_key: \"${$public_ssh_key}\"\n\
+mkdir -p group_vars/all
+echo -e "admin_ssh_key: \"${public_ssh_key}\"\n\
 rd_admin_password: ${rd_admin_password}\n\
 rd_app_password: ${rd_app_password}\n" > group_vars/all/vault.yml
 echo -e "\n"
@@ -39,6 +40,8 @@ ansible-vault encrypt group_vars/all/vault.yml
 
 echo -e "Waiting some time to finish cloud-init...\n"
 sleep 120
+
+terraform output -raw ansible_inventory_yaml > inventory.yaml
 
 echo -e "💡 And now it's time to enter your vault password\n"
 ansible-playbook -i inventory.yaml playbook.yaml --ask-vault-pass
