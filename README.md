@@ -23,7 +23,6 @@ Local machine:
 ## Installation
 After cloning this repo, in it's directory run:
 ```
-chmod a+x ./install.sh
 ./install.sh
 ```
 

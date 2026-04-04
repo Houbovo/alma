@@ -1,5 +1,7 @@
 #!/bin/bash
 
+export ANSIBLE_HOST_KEY_CHECKING=False
+
 sudo apt update
 sudo apt-get update && sudo apt-get install -y gnupg software-properties-common
 wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
@@ -41,7 +43,7 @@ ansible-vault encrypt group_vars/all/vault.yml
 echo -e "Waiting some time to finish cloud-init...\n"
 sleep 120
 
-terraform output -raw ansible_inventory_yaml > inventory.yaml
+terraform output -raw ansible_inventory_grouped > inventory.yaml
 
 echo -e "💡 And now it's time to enter your vault password\n"
 ansible-playbook -i inventory.yaml playbook.yaml --ask-vault-pass
